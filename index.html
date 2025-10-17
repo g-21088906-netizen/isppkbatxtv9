@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ISPP-KBAT — v3.3 Extension (Auto Rumusan)</title>
+<style>
+:root{
+--bg:#f6f9ff;--card:#fff;--ink:#0b1b2b;--muted:#667085;--line:#e6eef8;--accent:#2563eb;
+--ok:#16a34a;--warn:#eab308;--bad:#ef4444;--good:#0ea5e9;--great:#8b5cf6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);
+font:14px/1.45 ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial}
+.container{max-width:1100px;margin:auto;padding:16px}
+h1{margin:6px 0 14px 0;font-size:22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0;
+box-shadow:0 8px 20px rgba(10,45,90,.06)}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+label{display:flex;flex-direction:column;gap:6px;min-width:220px;flex:1}
+input,select,textarea,button{font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#fff}
+textarea{min-height:70px;resize:vertical}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.ghost{background:transparent}
+.small{font-size:12px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:6px}
+.kpi>div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px}
+.kpi b{font-size:24px}
+.badge{display:inline-block;padding:4px 10px;border-radius:999px;font-weight:600}
+.b-bad{background:#fee2e2;color:#991b1b}
+.b-min{background:#fef3c7;color:#92400e}
+.b-med{background:#e0f2fe;color:#075985}
+.b-good{background:#dcfce7;color:#166534}
+.b-great{background:#ede9fe;color:#5b21b6}
+.tbl{width:100%;border-collapse:collapse}
+.tbl th,.tbl td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left}
+.tbl th{background:#f1f5ff;position:sticky;top:0}
+.right{text-align:right}
+@media (max-width:860px){.grid{grid-template-columns:repeat(2,1fr)}.kpi{grid-template-columns:repeat(2,1fr)}}
+@media print{
+.no-print{display:none!important}
+body{background:#fff}
+.card{box-shadow:none;border-color:#ddd}
+}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>ISPP-KBAT <span class="small">— v3.3 Extension + Rumusan</span></h1>
+
+<!-- Import -->
+<section class="card">
+<div class="row">
+<label style="flex:2">
+Import Rekod (CSV eksport v3.2)
+<input id="csv" type="file" accept=".csv">
+</label>
+<label>
+Pilih Rekod
+<select id="recSel"><option value="">— belum import —</option></select>
+</label>
+</div>
+<div class="row">
+<button id="btnClear" class="ghost no-print">Kosongkan</button>
+<button id="btnExport" class="no-print">Eksport Ringkasan CSV</button>
+<button id="btnPrint" class="primary no-print">Cetak / PDF</button>
+<span class="small" id="impHint">Fail eksport dari ISPP-KBAT v3.2 (guru/murid). Sistem akan kira domain & tahap mengikut rubrik rasmi.</span>
+</div>
+</section>
+
+<!-- Maklumat A–D -->
+<section class="card">
+<h3 style="margin:6px 0 10px 0">Maklumat (Bahagian A–D)</h3>
+<div class="grid">
+<label>Nama Pemantau<input id="f_pemantau" placeholder="cth: Amanina"></label>
+<label>Jawatan<input id="f_jawatan" placeholder="cth: PK HEM"></label>
+<label>Tarikh<input id="f_tarikh" type="date"></label>
+
+<label>Nama Sekolah<input id="f_sekolah" placeholder="Nama sekolah…"></label>
+<label>Alamat Sekolah<input id="f_alamat" placeholder="Alamat sekolah…"></label>
+<label>No. Tel Sekolah<input id="f_telsek" placeholder="telefon…"></label>
+
+<label>E-mel Sekolah<input id="f_emelsek" placeholder="emel@moe.edu.my"></label>
+<label>Kod Sekolah<input id="f_kod" placeholder="Kod…"></label>
+<label>PPD<input id="f_ppd" placeholder="PPD…"></label>
+
+<label>Jenis Sekolah<select id="f_jenis"><option value=""></option><option>SK</option><option>SJKT</option><option>SJKC</option><option>SMK</option></select></label>
+<label>Gred Sekolah<select id="f_gred"><option value=""></option><option>A</option><option>B</option><option>C</option></select></label>
+<label>Lokasi<select id="f_lokasi"><option value=""></option><option>Bandar</option><option>Luar Bandar</option><option>Pedalaman</option></select></label>
+
+<label>Nama Guru Dicerap<select id="f_guru"><option value=""></option></select></label>
+<label>E-mel Guru<input id="f_emelguru" placeholder="emel guru…"></label>
+<label>No. Tel Guru<input id="f_telguru" placeholder="telefon…"></label>
+
+<label>Opsyen<input id="f_opsyen" placeholder="opsyen…"></label>
+<label>Pengalaman Mengajar (tahun)<input id="f_exp" type="number" min="0" placeholder="cth: 10"></label>
+<label>Pengalaman Mengajar Mata Pelajaran (tahun)<input id="f_expmp" type="number" min="0" placeholder="cth: 8"></label>
+
+<label>Mata Pelajaran Dicerap<input id="f_mp" placeholder="cth: Sains Tahun 4"></label>
+<label>Tahun/Tingkatan<input id="f_tahun" placeholder="cth: 4 Melur"></label>
+<label>Tajuk/Topik<input id="f_tajuk" placeholder="tajuk PdP…"></label>
+
+<label>Bil Murid (L)<input id="f_bL" type="number" min="0" value="0"></label>
+<label>Bil Murid (P)<input id="f_bP" type="number" min="0" value="0"></label>
+<label>Masa PdP<input id="f_masa" placeholder="cth: 8:00–9:00"></label>
+</div>
+
+<div class="kpi">
+<div><div class="small">Jumlah Skor</div><b id="k_total">0</b><div class="small" id="k_mod">Mod: —</div></div>
+<div><div class="small">Skor Maksimum</div><b id="k_max">50</b><div class="small">Auto ikut mod</div></div>
+<div><div class="small">Peratus</div><b id="k_pct">0%</b>
+<div><span id="k_lvl" class="badge b-bad">Tidak memenuhi minimum</span></div>
+</div>
+<div>
+<div class="small">Guru dipilih</div>
+<div style="font-weight:700" id="k_guru">—</div>
+<div class="small" id="k_guru_sch">—</div>
+</div>
+</div>
+</section>
+
+<!-- Domain table -->
+<section class="card">
+<h3 style="margin:6px 0 10px 0">Bahagian E — Pengiraan Skor & Pencapaian</h3>
+<table class="tbl" id="tblDomain">
+<thead><tr><th>Domain</th><th class="right">Skor</th><th class="right">Maks</th><th class="right">% Domain</th></tr></thead>
+<tbody></tbody>
+<tfoot><tr><th>Jumlah</th><th class="right" id="t_sum">0</th><th class="right" id="t_max">50</th><th class="right" id="t_pct">0%</th></tr></tfoot>
+</table>
+<div class="small" style="margin-top:8px">Rubrik: ≤40 tidak memenuhi · 41–50 minimum · 51–60 sederhana · 61–80 baik · 81–100 cemerlang.</div>
+</section>
+
+<!-- Refleksi & Rumusan -->
+<section class="card">
+<h3 style="margin:6px 0 10px 0">Bahagian F — Refleksi (diisi semasa temu bual guru)</h3>
+<div class="grid">
+<label>1) Pandangan guru tentang PdP KBAT<textarea id="f_ref1" placeholder="Tulis ringkasan pandangan…"></textarea></label>
+<label>2) Penambahbaikan terhadap PdP KBAT (nyatakan perancangan)<textarea id="f_ref2" placeholder="Tindakan susulan/penambahbaikan…"></textarea></label>
+</div>
+</section>
+<section class="card">
+<h3 style="margin:6px 0 10px 0">Bahagian G — Rumusan Keseluruhan Pemantau</h3>
+<div class="grid">
+<label>Rumusan<textarea id="f_rumus" placeholder="Rumusan keseluruhan…"></textarea></label>
+<div>
+<label>Tandatangan Pemantau (nama ringkas)<input id="f_ttd" placeholder="cth: Amanina"></label>
+<label>Tarikh Rumusan<input id="f_trum" type="date"></label>
+</div>
+</div>
+<div class="row no-print" style="margin-top:8px">
+<button id="btnSave" class="primary">Simpan Rekod</button>
+<button id="btnList" class="ghost">Lihat Rekod Tersimpan</button>
+<button id="btnReset" class="ghost">Kosongkan Semua Rekod</button>
+<span id="saveNote" class="small"></span>
+</div>
+<div id="savedWrap" class="card" style="display:none;margin-top:10px">
+<table class="tbl" id="tblSaved"><thead><tr>
+<th>Tarikh</th><th>Mod</th><th>%</th><th>Tahap</th><th>Guru</th><th>Sekolah</th><th>Aksi</th>
+</tr></thead><tbody></tbody></table>
+</div>
+</section>
+</div>
+
+<script>
+(()=>{
+// ---------- Util ----------
+const $=s=>document.querySelector(s);
+const fmtPct=n=> (isNaN(n)?'0%':(Math.round(n*10)/10)+'%');
+const toCSV = rows => {
+const head = Object.keys(rows[0]||{});
+const lines=[head.join(',')];
+for(const r of rows){
+lines.push(head.map(h=>{
+const v = r[h]==null?'':String(r[h]);
+return /[",\n]/.test(v)?('"'+v.replace(/"/g,'""')+'"'):v;
+}).join(','));
+}
+return lines.join('\n');
+};
+const parseCSV=(txt)=>{
+// detect delimiter
+const first=txt.split(/\r?\n/)[0]||'';
+const delim=((first.match(/;/g)||[]).length>(first.match(/,/g)||[]).length)?';':',';
+const lines=txt.replace(/\\r\\n/g,'\r\n').split(/\r?\n/).filter(x=>x.trim());
+const head=splitRow(lines[0],delim).map(x=>x.trim().toLowerCase());
+const out=[];
+for(let i=1;i<lines.length;i++){
+const cells=splitRow(lines[i],delim); if(cells.length===1) continue;
+const row={}; head.forEach((h,j)=>row[h]=(cells[j]??'').trim()); out.push(row);
+}
+return out;
+};
+function splitRow(line,delim){const o=[];let c='',q=false;for(let i=0;i<line.length;i++){
+const ch=line[i]; if(ch=='"'){ if(q&&line[i+1]=='"'){c+='"';i++;} else q=!q;}
+else if(ch==delim && !q){o.push(c);c='';} else c+=ch;} o.push(c); return o;
+}
+// ---------- State ----------
+const KEY="ispp_kbat_v33_ext";
+let CSV=[], SAVED=load(KEY)||[];
+function save(){localStorage.setItem(KEY, JSON.stringify(SAVED));}
+function load(k){try{return JSON.parse(localStorage.getItem(k)||'')}catch(e){return[]}}
+
+// ---------- Import ----------
+$('#csv').addEventListener('change', (ev)=>{
+const f=ev.target.files[0]; if(!f) return;
+const r=new FileReader();
+r.onload=()=>{
+CSV = parseCSV(String(r.result||''));
+buildList();
+$('#impHint').textContent = `Import berjaya: ${CSV.length} rekod. Pilih rekod untuk jana rumusan.`;
+};
+r.readAsText(f,'utf-8');
+});
+
+function buildList(){
+const sel=$('#recSel'); sel.innerHTML='<option value="">— pilih rekod —</option>';
+CSV.forEach((r,i)=>{
+const mode=(r.mode||'').toUpperCase();
+const txt=`${r.date||''} · [${mode}] · ${r.teacher||''} · ${r.class||''}`;
+const o=document.createElement('option'); o.value=String(i); o.textContent=txt; sel.appendChild(o);
+});
+// isi dropdown nama guru juga
+const gsel=$('#f_guru'); gsel.innerHTML='<option value=""></option>';
+const uniq=[...new Set(CSV.map(r=>r.teacher).filter(Boolean))];
+uniq.forEach(n=>{const o=document.createElement('option'); o.value=n; o.textContent=n; gsel.appendChild(o);});
+}
+
+$('#recSel').addEventListener('change', ()=>{
+const idx=+$('#recSel').value; if(isNaN(idx)) return;
+const r = CSV[idx]||{};
+// A-D auto
+$('#f_tarikh').value = (r.date||'').slice(0,10);
+$('#f_sekolah').value = r.school||'';
+$('#f_guru').value = r.teacher||'';
+$('#f_tahun').value = r.class||'';
+// ringkasan bar
+$('#k_guru').textContent=r.teacher||'—';
+$('#k_guru_sch').textContent=r.school||'—';
+// skor/peratus
+computeAndRender(r);
+// jana auto refleksi ringkas (boleh edit)
+const lvl=$('#k_lvl').textContent;
+if(!$('#f_rumus').value) $('#f_rumus').value = `Berdasarkan skor ${$('#k_pct').textContent} (${lvl}), pemantauan menunjukkan pembudayaan KBAT pada tahap ${lvl.toLowerCase()}. Tindakan susulan: pengukuhan aktiviti berfikir aras tinggi & bimbingan berfasa.`;
+});
+
+$('#f_guru').addEventListener('change', ()=>{
+const name=$('#f_guru').value;
+if(!name) return;
+const first = CSV.find(r=> (r.teacher||'')===name);
+if(first){
+// guna rekod pertama guru itu sebagai rujukan maklumat asas
+$('#f_sekolah').value = first.school||$('#f_sekolah').value;
+$('#f_tarikh').value = (first.date||'').slice(0,10) || $('#f_tarikh').value;
+$('#f_tahun').value = first.class||$('#f_tahun').value;
+$('#k_guru').textContent=name; $('#k_guru_sch').textContent=$('#f_sekolah').value||'—';
+computeAndRender(first);
+}
+});
+
+// ---------- Kiraan, domain & tahap ----------
+function computeAndRender(r){
+// kumpul skor item* jika ada; jika tidak, guna total/pct
+const items = [];
+for(let i=1;i<=20;i++){
+const sc = +(r[`item${i}_score`]!=null?r[`item${i}_score`]:r[`item${i}_score`.toLowerCase()]);
+const code = (r[`item${i}_code`]!=null?r[`item${i}_code`]:r[`item${i}_code`.toLowerCase()])||'';
+if(!isNaN(sc)) items.push({code:String(code), score:+sc});
+}
+const mode=(r.mode||'').toLowerCase(); // 'guru' atau 'murid'
+const max = mode==='murid'?70:50;
+const dMax = mode==='murid'?{d1:15,d2:35,d3:20}:{d1:15,d2:25,d3:10};
+// domain ikut awalan kod
+const d={d1:0,d2:0,d3:0};
+items.forEach(it=>{
+const p = (it.code||'').trim();
+if(/^1(\.|$)/.test(p)) d.d1+=it.score;
+else if(/^2(\.|$)/.test(p)) d.d2+=it.score;
+else if(/^3(\.|$)/.test(p)) d.d3+=it.score;
+});
+// fallback jika tiada pecahan, cuba guna total
+let total = +r.total || (d.d1+d.d2+d.d3) || 0;
+let pct = isFinite(+r.pct)?+r.pct : (total/max*100);
+// render KPI
+$('#k_total').textContent = total;
+$('#k_max').textContent = max;
+$('#k_pct').textContent = fmtPct(pct);
+$('#k_mod').textContent = 'Mod: '+(mode||'').toUpperCase();
+// tahap
+const lvlEl=$('#k_lvl'); lvlEl.className='badge';
+const t = pct;
+let label='Tidak memenuhi minimum', cls='b-bad';
+if(t>40 && t<=50){label='Minimum'; cls='b-min';}
+else if(t>50 && t<=60){label='Sederhana'; cls='b-med';}
+else if(t>60 && t<=80){label='Baik'; cls='b-good';}
+else if(t>80){label='Cemerlang'; cls='b-great';}
+lvlEl.textContent=label; lvlEl.classList.add(cls);
+// render domain table
+const tb=$('#tblDomain tbody'); tb.innerHTML='';
+const rows=[
+['Perancangan', d.d1, dMax.d1],
+['Pelaksanaan', d.d2, dMax.d2],
+['Refleksi', d.d3, dMax.d3],
+];
+rows.forEach(rw=>{
+const tr=document.createElement('tr');
+tr.innerHTML=`<td>${rw[0]}</td>
+<td class="right">${rw[1]}</td>
+<td class="right">${rw[2]}</td>
+<td class="right">${fmtPct(rw[2]?rw[1]/rw[2]*100:0)}</td>`;
+tb.appendChild(tr);
+});
+$('#t_sum').textContent= total;
+$('#t_max').textContent= max;
+$('#t_pct').textContent= fmtPct(max?total/max*100:0);
+}
+
+// ---------- Simpan / Senarai / Eksport ----------
+$('#btnSave').addEventListener('click', ()=>{
+const rec={
+date: $('#f_tarikh').value,
+mode: ($('#k_mod').textContent.replace('Mod: ','')||'').toLowerCase(),
+school: $('#f_sekolah').value, teacher: $('#f_guru').value, class: $('#f_tahun').value,
+total: +($('#k_total').textContent||0), pct: parseFloat($('#k_pct').textContent)||0,
+level: $('#k_lvl').textContent,
+// D-E
+d1: $('#tblDomain tbody tr:nth-child(1) td:nth-child(2)').textContent,
+d2: $('#tblDomain tbody tr:nth-child(2) td:nth-child(2)').textContent,
+d3: $('#tblDomain tbody tr:nth-child(3) td:nth-child(2)').textContent,
+// F-G
+ref1: $('#f_ref1').value, ref2: $('#f_ref2').value,
+summary: $('#f_rumus').value, signer: $('#f_ttd').value, sign_date: $('#f_trum').value,
+saved_at: new Date().toISOString()
+};
+SAVED.push(rec); save();
+$('#saveNote').textContent='Rekod disimpan.';
+renderSaved();
+});
+$('#btnList').addEventListener('click', ()=>{ $('#savedWrap').style.display='block'; renderSaved(); });
+$('#btnReset').addEventListener('click', ()=>{ if(confirm('Padam semua rekod tersimpan?')){ SAVED=[]; save(); renderSaved(); } });
+
+function renderSaved(){
+const tb=$('#tblSaved tbody'); tb.innerHTML='';
+SAVED.forEach((r,i)=>{
+const tr=document.createElement('tr');
+tr.innerHTML=`<td>${r.date||''}</td><td>${(r.mode||'').toUpperCase()}</td>
+<td>${fmtPct(r.pct||0)}</td><td>${r.level||''}</td>
+<td>${r.teacher||''}</td><td>${r.school||''}</td>
+<td><button data-i="${i}" class="load">Muat</button> <button data-i="${i}" class="del">Padam</button></td>`;
+tb.appendChild(tr);
+});
+tb.querySelectorAll('button.load').forEach(b=>b.onclick=()=>{
+const r=SAVED[+b.dataset.i]; if(!r) return; // muat ke borang
+$('#f_tarikh').value=r.date||''; $('#f_sekolah').value=r.school||''; $('#f_guru').value=r.teacher||''; $('#f_tahun').value=r.class||'';
+$('#f_ref1').value=r.ref1||''; $('#f_ref2').value=r.ref2||''; $('#f_rumus').value=r.summary||'';
+$('#f_ttd').value=r.signer||''; $('#f_trum').value=r.sign_date||'';
+// render KPI ringkas
+$('#k_total').textContent=r.total||0; $('#k_pct').textContent=fmtPct(r.pct||0);
+$('#k_guru').textContent=r.teacher||'—'; $('#k_guru_sch').textContent=r.school||'—';
+});
+tb.querySelectorAll('button.del').forEach(b=>b.onclick=()=>{ const i=+b.dataset.i; SAVED.splice(i,1); save(); renderSaved(); });
+}
+
+$('#btnExport').addEventListener('click', ()=>{
+if(!SAVED.length) return alert('Tiada rekod disimpan.');
+const csv = toCSV(SAVED);
+const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+a.download='ispp-kbat-summary.csv'; a.click();
+});
+$('#btnPrint').onclick=()=>window.print();
+$('#btnClear').onclick=()=>{ CSV=[]; $('#recSel').innerHTML='<option value="">— belum import —</option>'; buildList(); };
+
+// auto set default rumus date
+$('#f_trum').value = new Date().toISOString().slice(0,10);
+})();
+</script>
+</body>
+</html>
